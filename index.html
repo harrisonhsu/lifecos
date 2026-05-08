@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>US Life · Annuity & CLO Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-2: #fafafa;
+    --bg-3: #f4f4f5;
+    --fg: #0a0a0a;
+    --fg-2: #525252;
+    --fg-3: #a1a1aa;
+    --border: #e4e4e7;
+    --border-2: #d4d4d8;
+    --accent: #0070f3;
+    --success: #10a37f;
+    --danger: #e5484d;
+    --warning: #f5a623;
+    --gold: #b8860b;
+    --silver: #71717a;
+    --bronze: #b8763e;
+    --jef: #10a37f;
+    --aam: #0070f3;
+    --oth: #71717a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --bg-2: #0a0a0a;
+    --bg-3: #171717;
+    --fg: #ededed;
+    --fg-2: #a1a1aa;
+    --fg-3: #71717a;
+    --border: #262626;
+    --border-2: #3f3f46;
+    --accent: #3291ff;
+    --success: #2dd4bf;
+    --danger: #ef4444;
+    --warning: #f5a623;
+    --gold: #f5a623;
+    --silver: #a1a1aa;
+    --bronze: #d4884b;
+    --jef: #2dd4bf;
+    --aam: #3291ff;
+    --oth: #71717a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.2s, color 0.2s;
+  }
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; font-feature-settings: "tnum"; }
+  button { font-family: inherit; cursor: pointer; }
+  /* ── Header ───────────────────────── */
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1280px; margin: 0 auto; padding: 0 24px;
+    height: 56px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 24px; height: 24px;
+    background: var(--fg);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  }
+  .brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+  .brand-sep { color: var(--fg-3); font-weight: 300; }
+  .brand-sub { color: var(--fg-2); font-size: 13px; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--fg-2); transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--bg-3); color: var(--fg); border-color: var(--border-2); }
+  .badge-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; }
+  .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 var(--success); animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,163,127,0.4); } 70% { box-shadow: 0 0 0 6px rgba(16,163,127,0); } 100% { box-shadow: 0 0 0 0 rgba(16,163,127,0); } }
+  /* ── Layout ───────────────────────── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
+  .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
+  .hero-text h1 { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 6px; }
+  .hero-text p { color: var(--fg-2); font-size: 15px; max-width: 620px; }
+  .hero-meta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .meta-pill { font-size: 12px; color: var(--fg-2); padding: 6px 10px; background: var(--bg-3); border-radius: 6px; }
+  .meta-pill strong { color: var(--fg); font-weight: 500; }
+  /* ── KPI grid ─────────────────────── */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 32px; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--bg); padding: 20px 22px; transition: background 0.15s; }
+  .kpi:hover { background: var(--bg-2); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-3); margin-bottom: 12px; font-weight: 500; }
+  .kpi-value { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; }
+  .kpi-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; margin-top: 8px; padding: 2px 6px; border-radius: 4px; font-weight: 500; }
+  .delta-up { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .delta-flat { color: var(--fg-2); background: var(--bg-3); }
+  .delta-down { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  /* ── Tabs ─────────────────────────── */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    background: transparent; border: none; padding: 10px 14px; font-size: 14px; color: var(--fg-2); font-weight: 500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--fg); }
+  .tab.active { color: var(--fg); border-bottom-color: var(--fg); }
+  .tab-count { display: inline-block; margin-left: 6px; font-size: 11px; padding: 2px 6px; background: var(--bg-3); border-radius: 4px; color: var(--fg-2); font-weight: 500; }
+  /* ── Pane ─────────────────────────── */
+  .pane { display: none; animation: fadeIn 0.2s ease-out; }
+  .pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  /* ── Toolbar ──────────────────────── */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .filter-chip {
+    background: var(--bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px;
+    font-size: 13px; color: var(--fg-2); transition: all 0.15s; font-weight: 500;
+  }
+  .filter-chip:hover { border-color: var(--border-2); color: var(--fg); }
+  .filter-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .search-box { position: relative; }
+  .search-box input {
+    background: var(--bg); border: 1px solid var(--border); padding: 7px 12px 7px 32px;
+    border-radius: 6px; font-size: 13px; color: var(--fg); width: 220px; outline: none;
+    font-family: inherit; transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--fg-2); }
+  .search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--fg-3); }
+  /* ── Product matrix ───────────────── */
+  .product-grid { display: grid; grid-template-columns: 200px repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  @media (max-width: 900px) { .product-grid { display: block; } }
+  .pg-cell { background: var(--bg); padding: 14px 16px; font-size: 13px; }
+  .pg-head { background: var(--bg-2); padding: 14px 16px; font-weight: 500; font-size: 13px; }
+  .pg-row-label { background: var(--bg-2); font-size: 12px; color: var(--fg-2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pg-product-head { display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: background 0.15s; }
+  .pg-product-head:hover { background: var(--bg-3); }
+  .pg-product-head.selected { background: var(--accent); color: white; }
+  .pg-product-name { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .pg-product-sub { font-size: 11px; color: var(--fg-3); }
+  .pg-product-head.selected .pg-product-sub { color: rgba(255,255,255,0.8); }
+  .cap-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 13px; }
+  .cap-high { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+  .cap-low { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+  .cap-mid { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+  /* ── Tables ───────────────────────── */
+  .table-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--bg-2); }
+  th {
+    text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 500;
+    color: var(--fg-2); text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+    transition: color 0.15s; white-space: nowrap;
+  }
+  th:hover { color: var(--fg); }
+  th.num { text-align: right; }
+  th.sorted::after { content: ' ↓'; color: var(--accent); }
+  th.sorted.asc::after { content: ' ↑'; }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  td.num { text-align: right; font-family: 'Geist Mono', monospace; font-feature-settings: "tnum"; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: var(--bg-2); }
+  tr.featured { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  tr.featured:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  tr.totals td { font-weight: 600; background: var(--bg-2); border-top: 2px solid var(--border-2); }
+  .company-cell { display: flex; align-items: center; gap: 10px; }
+  .rank-num { font-family: 'Geist Mono', monospace; color: var(--fg-3); font-size: 12px; min-width: 22px; }
+  .coverage-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-jef { background: var(--jef); }
+  .dot-aam { background: var(--aam); }
+  .dot-oth { background: var(--oth); }
+  .rank-chip {
+    display: inline-block; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 2px 7px; border-radius: 4px; min-width: 32px; text-align: center;
+  }
+  .rank-1 { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+  .rank-2 { background: color-mix(in srgb, var(--silver) 22%, transparent); color: var(--fg); }
+  .rank-3 { background: color-mix(in srgb, var(--bronze) 22%, transparent); color: var(--bronze); }
+  .rank-other { background: var(--bg-3); color: var(--fg-2); }
+  .rank-na { color: var(--fg-3); font-size: 12px; }
+  .bar-cell { position: relative; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
+  .bar-text { position: relative; z-index: 1; }
+  /* ── Stacked rating bar ──────────── */
+  .stack-bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; min-width: 180px; background: var(--bg-3); }
+  .stack-seg { transition: opacity 0.15s; }
+  .stack-seg:hover { opacity: 0.8; }
+  .seg-aaa { background: #1d6fcb; }
+  .seg-aa { background: #4593e7; }
+  .seg-a { background: #7eb5f0; }
+  .seg-bbb { background: #f5a623; }
+  .seg-hy { background: #e5484d; }
+  [data-theme="dark"] .seg-aaa { background: #3291ff; }
+  [data-theme="dark"] .seg-aa { background: #5ca5ff; }
+  [data-theme="dark"] .seg-a { background: #90c2ff; }
+  /* ── Charts ──────────────────────── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  @media (max-width: 800px) { .chart-grid { grid-template-columns: 1fr; } }
+  .chart-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .chart-sub { font-size: 12px; color: var(--fg-2); margin-bottom: 16px; }
+  .chart-canvas-wrap { position: relative; height: 280px; }
+  .chart-canvas-wrap.tall { height: 360px; }
+  /* ── Drawer ───────────────────────── */
+  .drawer-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 100vw;
+    background: var(--bg); border-left: 1px solid var(--border); z-index: 101;
+    transform: translateX(100%); transition: transform 0.25s ease-out;
+    overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; z-index: 1; }
+  .drawer-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .drawer-body { padding: 24px; }
+  .drawer-section { margin-bottom: 28px; }
+  .drawer-section h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-3); margin-bottom: 12px; font-weight: 500; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .stat-cell { background: var(--bg); padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stat-value { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .stat-sub { font-size: 11px; color: var(--fg-2); margin-top: 2px; }
+  .product-bars { display: flex; flex-direction: column; gap: 10px; }
+  .product-bar { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .pb-name { width: 60px; color: var(--fg-2); font-size: 12px; }
+  .pb-track { flex: 1; height: 6px; background: var(--bg-3); border-radius: 3px; overflow: hidden; }
+  .pb-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
+  .pb-val { font-family: 'Geist Mono', monospace; font-size: 12px; min-width: 60px; text-align: right; }
+  .pb-rank { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--fg-3); min-width: 32px; }
+  /* ── Companies grid ───────────────── */
+  .companies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .company-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 18px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .company-card:hover { border-color: var(--border-2); box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+  .cc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cc-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .cc-rank { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--fg-3); }
+  .cc-metric { display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+  .cc-value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  .cc-share { font-size: 13px; color: var(--fg-2); }
+  .cc-products { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cc-product-chip { font-size: 10px; font-family: 'Geist Mono', monospace; padding: 2px 6px; border-radius: 3px; background: var(--bg-3); color: var(--fg-2); border: 1px solid var(--border); }
+  .cc-product-chip.top3 { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+  /* ── Footer legend ────────────────── */
+  .legend { display: flex; gap: 16px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
+  /* ── Insights / Quote ────────────── */
+  .insight-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 16px; }
+  .insight-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.01em; }
+  .insight-card p { color: var(--fg-2); font-size: 13px; line-height: 1.6; }
+  .quote {
+    border-left: 2px solid var(--accent); padding: 12px 16px; margin-top: 12px;
+    background: color-mix(in srgb, var(--accent) 4%, transparent); font-size: 13px; color: var(--fg);
+    font-style: italic; border-radius: 0 6px 6px 0;
+  }
+  /* ── RBC change indicator ────────── */
+  .delta-cell { display: inline-flex; align-items: center; gap: 4px; font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 4px; }
+  .delta-pos { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .delta-neg { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  .delta-zero { color: var(--fg-2); background: var(--bg-3); }
+  .scenario-info { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }
+  .scenario-info .label { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; font-weight: 500; }
+  .scenario-info .desc { font-size: 13px; color: var(--fg-2); line-height: 1.5; }
+  .na-msg { padding: 16px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--fg-2); text-align: center; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="logo"></div>
+      <span class="brand-name">Annuity / IQ</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">US Life · Annuity &amp; CLO</span>
+    </div>
+    <div class="nav-actions">
+      <span class="badge-live"><span class="pulse"></span>Live data</span>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Annuity &amp; CLO intelligence dashboard</h1>
+      <p>Product profiles, 2025 market share, CLO holdings, and NAIC RBC impact analysis for top US Life annuity writers.</p>
+    </div>
+    <div class="hero-meta">
+      <span class="meta-pill">Sales: <strong>Jefferies</strong></span>
+      <span class="meta-pill">CLO/RBC: <strong>Barclays</strong></span>
+      <span class="meta-pill">Updated: <strong>YE25 / 2026</strong></span>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Industry annuity sales</div>
+      <div class="kpi-value mono">$464.5B</div>
+      <span class="kpi-delta delta-up">2025 · spread-led growth</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Life CLO holdings</div>
+      <div class="kpi-value mono">$187B</div>
+      <span class="kpi-delta delta-flat">$154B BSL · $33B PC</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Industry RBC ratio</div>
+      <div class="kpi-value mono">437%</div>
+      <span class="kpi-delta delta-flat">aggregate, pre-proposal</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">RBC drag (realistic)</div>
+      <div class="kpi-value mono">-10pp</div>
+      <span class="kpi-delta delta-down">scenario 2 average</span>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="products">Products<span class="tab-count">4</span></button>
+    <button class="tab" data-tab="market">Market share<span class="tab-count">10</span></button>
+    <button class="tab" data-tab="companies">Companies<span class="tab-count">10</span></button>
+    <button class="tab" data-tab="clo">CLO holdings<span class="tab-count">9</span></button>
+    <button class="tab" data-tab="rbc">RBC impact<span class="tab-count">3</span></button>
+    <button class="tab" data-tab="insights">Insights</button>
+  </div>
+
+  <!-- ============== PRODUCTS PANE ============== -->
+  <section class="pane active" id="pane-products">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span style="font-size:13px;color:var(--fg-2)">Click a product column to highlight</span>
+      </div>
+      <div class="toolbar-left">
+        <button class="filter-chip active" data-feature="all">All features</button>
+        <button class="filter-chip" data-feature="risk">Risk</button>
+        <button class="filter-chip" data-feature="capital">Capital</button>
+      </div>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <p style="font-size:12px;color:var(--fg-3);margin-top:12px">
+      Legacy VA, FA, and FIA represent the overall industry, not any particular writer. RILA reflects EQH's product.
+    </p>
+  </section>
+
+  <!-- ============== MARKET PANE ============== -->
+  <section class="pane" id="pane-market">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="filter-chip active" data-cat="total">Total</button>
+        <button class="filter-chip" data-cat="fo">Fixed &amp; Other</button>
+        <button class="filter-chip" data-cat="fia">FIA</button>
+        <button class="filter-chip" data-cat="va">VA</button>
+        <button class="filter-chip" data-cat="rila">RILA</button>
+      </div>
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Search company..." />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="marketTable">
+        <thead>
+          <tr>
+            <th data-sort="rank">Rank</th>
+            <th data-sort="name">Company</th>
+            <th class="num sorted" data-sort="value">Sales ($B)</th>
+            <th class="num" data-sort="share">Share</th>
+            <th class="num" data-sort="catRank">Category rank</th>
+          </tr>
+        </thead>
+        <tbody id="marketBody"></tbody>
+      </table>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="coverage-dot dot-jef"></span>JEF coverage</div>
+      <div class="legend-item"><span class="coverage-dot dot-aam"></span>AAM-backed</div>
+      <div class="legend-item"><span class="coverage-dot dot-oth"></span>Other</div>
+      <span style="margin-left:auto;font-size:12px;color:var(--fg-3)">Click a row for full breakdown</span>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Top 10 vs rest of industry</div>
+        <div class="chart-sub">Concentration by total annuity sales</div>
+        <div class="chart-canvas-wrap"><canvas id="concentrationChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Category leaders</div>
+        <div class="chart-sub">#1 share holder by product line</div>
+        <div class="chart-canvas-wrap"><canvas id="leadersChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== COMPANIES PANE ============== -->
+  <section class="pane" id="pane-companies">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="filter-chip active" data-coverage="all">All</button>
+        <button class="filter-chip" data-coverage="jef">JEF coverage</button>
+        <button class="filter-chip" data-coverage="aam">AAM-backed</button>
+        <button class="filter-chip" data-coverage="oth">Other</button>
+      </div>
+      <span style="font-size:12px;color:var(--fg-3)">Hover and click cards for details</span>
+    </div>
+    <div class="companies-grid" id="companiesGrid"></div>
+  </section>
+
+  <!-- ============== CLO HOLDINGS PANE ============== -->
+  <section class="pane" id="pane-clo">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="filter-chip active" data-clo="bsl">Broadly syndicated (BSL)</button>
+        <button class="filter-chip" data-clo="pc">Private credit (PC)</button>
+      </div>
+      <span style="font-size:12px;color:var(--fg-3)">Source: Barclays · S&amp;P · Kanerai · Intex</span>
+    </div>
+
+    <section class="kpis" id="cloKpis"></section>
+
+    <div class="table-wrap" style="margin-bottom: 16px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th class="num">Holdings</th>
+            <th class="num">% bonds</th>
+            <th>Rating mix</th>
+            <th class="num">AAA share</th>
+            <th class="num">BBB+/HY</th>
+          </tr>
+        </thead>
+        <tbody id="cloBody"></tbody>
+      </table>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch seg-aaa"></span>AAA</div>
+      <div class="legend-item"><span class="legend-swatch seg-aa"></span>AA</div>
+      <div class="legend-item"><span class="legend-swatch seg-a"></span>A</div>
+      <div class="legend-item"><span class="legend-swatch seg-bbb"></span>BBB</div>
+      <div class="legend-item"><span class="legend-swatch seg-hy"></span>HY</div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Industry holdings by rating</div>
+        <div class="chart-sub" id="cloChartSub">Life insurer ownership of US BSL CLO debt, $B</div>
+        <div class="chart-canvas-wrap"><canvas id="cloRatingsChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Share of CLO market</div>
+        <div class="chart-sub">% of outstanding owned by life insurers, by rating</div>
+        <div class="chart-canvas-wrap"><canvas id="cloShareChart"></canvas></div>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:var(--fg-3);margin-top:16px">
+      Allianz Life is not in Barclays' tracked entity list (excludes equity positions). Combined Corebridge &amp; Equitable shown as standalone entities.
+    </p>
+  </section>
+
+  <!-- ============== RBC IMPACT PANE ============== -->
+  <section class="pane" id="pane-rbc">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="filter-chip active" data-scenario="s1">Scenario 1</button>
+        <button class="filter-chip" data-scenario="s2r">Scenario 2 · realistic</button>
+        <button class="filter-chip" data-scenario="s2p">Scenario 2 · punitive</button>
+      </div>
+      <span style="font-size:12px;color:var(--fg-3)">NAIC proposal · effective YE26</span>
+    </div>
+
+    <div class="scenario-info" id="scenarioInfo"></div>
+
+    <div class="table-wrap" style="margin-bottom: 16px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th class="num">Current RBC</th>
+            <th class="num">Pro-forma RBC</th>
+            <th class="num">∆ RBC</th>
+            <th>Visual</th>
+          </tr>
+        </thead>
+        <tbody id="rbcBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">RBC ratio impact by company</div>
+        <div class="chart-sub" id="rbcChartSub">Change in RBC ratio under selected scenario, percentage points</div>
+        <div class="chart-canvas-wrap tall"><canvas id="rbcChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">CLO capital charge (post-tax)</div>
+        <div class="chart-sub">Current vs proposed factors by rating</div>
+        <div class="chart-canvas-wrap tall"><canvas id="capitalFactorChart"></canvas></div>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:var(--fg-3);margin-top:16px">
+      Scenarios derived from Barclays modeling of NAIC proposal. Current rules charge CLOs at the same factors as corporates by rating. Punitive: all mezzanine tranches assumed ≤4% thick. Realistic: BB and below + 14% of BBB- assumed ≤4% thick.
+    </p>
+  </section>
+
+  <!-- ============== INSIGHTS PANE ============== -->
+  <section class="pane" id="pane-insights">
+    <div class="insight-card">
+      <h3>The pivot to spread-based products</h3>
+      <p>Industry mix is shifting away from Legacy VA toward RILA, FIA, and Fixed annuities — products with lower capital charges, faster repricing cycles, and fully-hedged or defined-duration economics.</p>
+      <div class="quote">
+        "We feel the industry's pivot to spread-based annuity products is: 1) intentional, given greater demand and higher interest rates and 2) should continue ahead, given demographic changes."
+      </div>
+    </div>
+    <div class="insight-card">
+      <h3>NAIC CLO proposal skews negative for RBC</h3>
+      <p>Increased capital charges on BBB and below CLO tranches outweigh the relief on AAA/AA tranches. Insurers with concentrated mezzanine exposure (FG, SECBEN, FORTRE, MASSMU) face the largest drag. Even FG faces a ~117pp RBC reduction in the realistic scenario.</p>
+      <div class="quote">
+        "For every $1 of BBs owned, an insurer would need to own $180 of AAAs to offset the increased capital charge."
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Capital charge by product</div>
+        <div class="chart-sub">Lower is better — drives the industry shift</div>
+        <div class="chart-canvas-wrap"><canvas id="capitalChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Sales by product category</div>
+        <div class="chart-sub">2025 industry totals, $B</div>
+        <div class="chart-canvas-wrap"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-title" id="drawerTitle">Company</div>
+    <button class="icon-btn" id="drawerClose" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<script>
+/* ── DATA ─────────────────────────────────────────── */
+const PRODUCTS = [
+  { key: 'va', name: 'Legacy VA', sub: 'Variable Annuity', tone: 'mid' },
+  { key: 'rila', name: 'RILA', sub: 'Reg-Indexed Linked', tone: 'low' },
+  { key: 'fa', name: 'Fixed Annuities', sub: 'Spread-based', tone: 'mid' },
+  { key: 'fia', name: 'Fixed Indexed', sub: 'Index-Linked', tone: 'mid' }
+];
+const FEATURES = [
+  { key: 'risk', label: 'Primary macro risk', cat: 'risk', values: { va: 'Equity markets & L-T interest rates', rila: 'Credit', fa: 'L-T interest rates & credit', fia: 'L-T interest rates & credit' }},
+  { key: 'hedge', label: 'Hedging', cat: 'risk', values: { va: 'Partial hedge with basis & roll risk', rila: 'Fully hedged', fa: 'Strategic asset allocation', fia: 'Fully hedged equity component' }},
+  { key: 'equity', label: 'Equity market risk', cat: 'risk', values: { va: 'Lower fees & hedge breakage', rila: 'Capped at 20%, hedged', fa: 'N/A', fia: 'Principal protection, capped upside' }},
+  { key: 'behavior', label: 'Behavior assumptions', cat: 'risk', values: { va: 'High lapse & low utilization', rila: 'Low lapse, some roll risk', fa: 'Lapse / disintermediation', fia: 'Lapse' }},
+  { key: 'duration', label: 'Duration', cat: 'risk', values: { va: "Policyholder's lifetime", rila: 'Defined at pricing', fa: 'Defined at pricing', fia: 'Defined at pricing' }},
+  { key: 'invest', label: 'Investment options', cat: 'risk', values: { va: 'Open across multiple funds', rila: 'Index-linked', fa: 'Minimum crediting rate', fia: 'Index-linked' }},
+  { key: 'reprice', label: 'New business repricing', cat: 'risk', values: { va: '~Monthly vs competition', rila: '2 weeks vs macro', fa: 'Periodic vs macro', fia: 'Periodic vs macro' }},
+  { key: 'capital', label: 'Capital charge', cat: 'capital', values: {
+    va: { v: '13%', tone: 'high' }, rila: { v: '2%', tone: 'low' },
+    fa: { v: '~3–5% (C1) · 1.5–5% (C3)', tone: 'mid' }, fia: { v: '~3–5% (C1) · 1.5–5% (C3)', tone: 'mid' }
+  }}
+];
+
+const COMPANIES = [
+  { rank: 0, name: 'Corebridge & Equitable', code: 'COMBINED', coverage: 'jef', total: 50.6, share: 10.9,
+    fo: { rank: 4, val: 11.4 }, fia: { rank: 3, val: 10.0 }, va: { rank: 2, val: 11.0 }, rila: { rank: 1, val: 17.7 },
+    featured: true, top5: 4, top10: 4 },
+  { rank: 1, name: 'Athene', code: 'ATH', coverage: 'aam', total: 34.2, share: 7.4,
+    fo: { rank: 2, val: 17.8 }, fia: { rank: 1, val: 15.0 }, va: null, rila: { rank: 14, val: 1.4 }, top5: 2, top10: 2 },
+  { rank: 2, name: 'New York Life', code: 'NYLIFE', coverage: 'oth', total: 30.6, share: 6.6,
+    fo: { rank: 1, val: 24.1 }, fia: null, va: { rank: 8, val: 3.5 }, rila: { rank: 8, val: 3.0 }, top5: 1, top10: 3 },
+  { rank: 3, name: 'Corebridge', code: 'CRBG', coverage: 'jef', total: 27.4, share: 5.9,
+    fo: { rank: 4, val: 11.4 }, fia: { rank: 3, val: 10.0 }, va: { rank: 7, val: 3.6 }, rila: { rank: 10, val: 2.4 }, top5: 2, top10: 4 },
+  { rank: 4, name: 'Equitable', code: 'EQH', coverage: 'jef', total: 23.2, share: 5.0,
+    fo: null, fia: null, va: { rank: 2, val: 7.4 }, rila: { rank: 1, val: 15.4 }, top5: 2, top10: 2 },
+  { rank: 5, name: 'Jackson', code: 'JXN', coverage: 'jef', total: 22.7, share: 4.9,
+    fo: null, fia: null, va: { rank: 1, val: 13.9 }, rila: { rank: 5, val: 6.9 }, top5: 2, top10: 2 },
+  { rank: 6, name: 'Allianz', code: null, coverage: 'oth', total: 22.5, share: 4.8,
+    fo: null, fia: { rank: 2, val: 11.7 }, va: null, rila: { rank: 2, val: 10.8 }, top5: 2, top10: 2 },
+  { rank: 7, name: 'Nationwide', code: 'NATMUT', coverage: 'oth', total: 21.9, share: 4.7,
+    fo: { rank: 6, val: 8.0 }, fia: { rank: 7, val: 6.1 }, va: { rank: 3, val: 6.4 }, rila: { rank: 13, val: 1.4 }, top5: 1, top10: 3 },
+  { rank: 8, name: 'Mass Mutual', code: 'MASSMU', coverage: 'oth', total: 19.7, share: 4.2,
+    fo: { rank: 3, val: 14.0 }, fia: { rank: 11, val: 4.5 }, va: { rank: 17, val: 0.3 }, rila: { rank: 18, val: 0.9 }, top5: 1, top10: 1 },
+  { rank: 9, name: 'Lincoln', code: 'LNC', coverage: 'oth', total: 17.2, share: 3.7,
+    fo: { rank: 20, val: 2.4 }, fia: { rank: 16, val: 2.2 }, va: { rank: 4, val: 6.4 }, rila: { rank: 6, val: 6.1 }, top5: 1, top10: 2 },
+  { rank: 10, name: 'Pacific Life', code: 'PACLIF', coverage: 'oth', total: 16.3, share: 3.5,
+    fo: { rank: 7, val: 7.4 }, fia: { rank: 17, val: 2.2 }, va: { rank: 5, val: 4.3 }, rila: { rank: 9, val: 2.4 }, top5: 1, top10: 3 }
+];
+const TOTALS = {
+  total: { val: 235.6, share: 50.7, industry: 464.5 },
+  fo: { val: 110.3, share: 56.9, industry: 194.0 },
+  fia: { val: 82.5, share: 64.5, industry: 127.9 },
+  va: { val: 53.1, share: 84.1, industry: 63.1 },
+  rila: { val: 66.4, share: 83.6, industry: 79.5 }
+};
+
+/* ── CLO DATA (from Barclays) ─────────────────────── */
+/* ratings array: [AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-, HY] */
+const CLO_DATA = {
+  ATH:    { bsl: { val: 9970, pct: 6.1, ratings: [1, 2, 20, 0, 4, 34, 0, 3, 7, 30, 0] },
+            pc:  { val: 5966, pct: 3.6, ratings: [26, 1, 31, 1, 0, 27, 2, 0, 0, 10, 1] }},
+  NYLIFE: { bsl: { val: 8284, pct: 3.1, ratings: [63, 1, 23, 0, 1, 9, 0, 0, 0, 2, 0] },
+            pc:  { val: 876,  pct: 0.3, ratings: [71, 0, 23, 0, 1, 3, 0, 0, 0, 1, 1] }},
+  CRBG:   { bsl: { val: 3861, pct: 2.2, ratings: [10, 7, 22, 1, 6, 28, 0, 1, 6, 17, 0] },
+            pc:  { val: 615,  pct: 0.3, ratings: [54, 0, 29, 0, 0, 17, 0, 0, 0, 0, 0] }},
+  EQH:    { bsl: { val: 1113, pct: 3.7, ratings: [62, 1, 24, 3, 0, 8, 1, 0, 0, 0, 0] },
+            pc:  { val: 21,   pct: 0.1, ratings: [52, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0] }},
+  JXN:    { bsl: { val: 312,  pct: 1.0, ratings: [21, 6, 38, 0, 0, 25, 0, 0, 0, 9, 0] },
+            pc:  { val: 170,  pct: 0.5, ratings: [47, 0, 29, 0, 0, 7, 11, 0, 5, 1, 0] }},
+  NATMUT: { bsl: { val: 5953, pct: 6.2, ratings: [71, 3, 22, 0, 1, 3, 0, 0, 0, 0, 0] },
+            pc:  { val: 504,  pct: 0.5, ratings: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }},
+  MASSMU: { bsl: { val: 16653, pct: 7.7, ratings: [46, 3, 29, 0, 2, 11, 0, 1, 1, 2, 5] },
+            pc:  { val: 3869, pct: 1.8, ratings: [68, 0, 16, 0, 0, 9, 1, 0, 0, 5, 2] }},
+  LNC:    { bsl: { val: 3349, pct: 5.0, ratings: [39, 5, 38, 0, 1, 3, 0, 1, 3, 10, 0] },
+            pc:  { val: 192,  pct: 0.3, ratings: [29, 0, 23, 0, 0, 30, 17, 0, 0, 0, 0] }},
+  PACLIF: { bsl: { val: 6899, pct: 6.9, ratings: [44, 2, 54, 0, 0, 0, 0, 0, 0, 0, 0] },
+            pc:  { val: 35,   pct: 0.0, ratings: [0, 0, 0, 86, 0, 0, 14, 0, 0, 0, 0] }}
+};
+
+const CLO_INDUSTRY = {
+  bsl: {
+    total: 154.2, pctBonds: 3.9, pctMarket: 17.1,
+    ratings: [
+      { label: 'AAA',          held: 51.5, total: 617.0, pct: 8.4 },
+      { label: 'AA',           held: 42.8, total: 116.0, pct: 36.9 },
+      { label: 'A',            held: 29.4, total: 62.9,  pct: 46.8 },
+      { label: 'BBB',          held: 25.4, total: 66.6,  pct: 38.1 },
+      { label: 'BB and below', held: 5.1,  total: 40.7,  pct: 12.5 }
+    ]
+  },
+  pc: {
+    total: 32.7, pctBonds: 0.8, pctMarket: 22.0,
+    ratings: [
+      { label: 'AAA',          held: 14.2, total: 105.8, pct: 13.4 },
+      { label: 'AA',           held: 8.0,  total: 15.9,  pct: 50.0 },
+      { label: 'A',            held: 7.1,  total: 14.7,  pct: 48.0 },
+      { label: 'BBB',          held: 2.8,  total: 8.0,   pct: 34.7 },
+      { label: 'BB and below', held: 0.7,  total: 4.4,   pct: 15.9 }
+    ]
+  }
+};
+
+/* ── RBC DATA (from Barclays scenarios) ───────────── */
+const RBC_DATA = {
+  ATH:    { current: 436, s1: -5,    s2p: -95, s2r: -21 },
+  NYLIFE: { current: 462, s1: 1,     s2p: -1,  s2r: 1 },
+  CRBG:   { current: 397, s1: 0.1,   s2p: -12, s2r: -2 },
+  EQH:    { current: 448, s1: 1,     s2p: 1,   s2r: 1 },
+  JXN:    { current: 539, s1: 0.2,   s2p: -2,  s2r: -0.3 },
+  NATMUT: { current: 518, s1: 3,     s2p: 3,   s2r: 3 },
+  MASSMU: { current: 452, s1: -14,   s2p: -27, s2r: -24 },
+  LNC:    { current: 460, s1: 1,     s2p: -13, s2r: -1 },
+  PACLIF: { current: 536, s1: 4,     s2p: 3,   s2r: 3 }
+};
+const RBC_INDUSTRY = { current: 437, s1: -5, s2p: -19, s2r: -10 };
+
+const SCENARIO_INFO = {
+  s1: { label: 'Scenario 1 · Rating-based', desc: 'Maps directly to CLO tranche rating. Industry RBC drag of ~5pp on average. Most insurers see small benefits, but mezzanine-heavy portfolios are penalized.' },
+  s2r: { label: 'Scenario 2 · Realistic (thickness-adjusted)', desc: 'Considers tranche thickness. Assumes BB+ and below + 14% of BBB- tranches are ≤4% thick. Industry drag of ~10pp. This is Barclays\' base case.' },
+  s2p: { label: 'Scenario 2 · Punitive (thickness-adjusted)', desc: 'Most aggressive: assumes ALL mezzanine tranches are ≤4% thick. Industry drag of ~19pp. Some insurers face >100pp reductions.' }
+};
+
+/* ── PRODUCT MATRIX ──────────────────────────────── */
+const productGrid = document.getElementById('productGrid');
+let selectedProduct = null;
+let featureFilter = 'all';
+
+function renderProducts() {
+  let html = '<div class="pg-cell pg-row-label" style="background:var(--bg-3)">Feature</div>';
+  PRODUCTS.forEach(p => {
+    const sel = selectedProduct === p.key ? 'selected' : '';
+    html += `<div class="pg-cell pg-product-head ${sel}" data-product="${p.key}">
+      <span class="pg-product-name">${p.name}</span>
+      <span class="pg-product-sub">${p.sub}</span>
+    </div>`;
+  });
+  FEATURES.forEach(f => {
+    if (featureFilter !== 'all' && f.cat !== featureFilter) return;
+    html += `<div class="pg-cell pg-row-label">${f.label}</div>`;
+    PRODUCTS.forEach(p => {
+      const v = f.values[p.key];
+      const isObj = typeof v === 'object';
+      const text = isObj ? v.v : v;
+      const tone = isObj ? `cap-${v.tone}` : '';
+      const isHighlight = selectedProduct === p.key;
+      const style = isHighlight ? 'background:color-mix(in srgb, var(--accent) 6%, var(--bg))' : '';
+      const inner = isObj ? `<span class="cap-pill ${tone}">${text}</span>` : text;
+      html += `<div class="pg-cell" style="${style}">${inner}</div>`;
+    });
+  });
+  productGrid.innerHTML = html;
+  productGrid.querySelectorAll('.pg-product-head').forEach(el => {
+    el.addEventListener('click', () => {
+      const p = el.dataset.product;
+      selectedProduct = selectedProduct === p ? null : p;
+      renderProducts();
+    });
+  });
+}
+renderProducts();
+
+document.querySelectorAll('[data-feature]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-feature]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    featureFilter = btn.dataset.feature;
+    renderProducts();
+  });
+});
+
+/* ── MARKET TABLE ────────────────────────────────── */
+const marketBody = document.getElementById('marketBody');
+let category = 'total';
+let sortKey = 'value';
+let sortAsc = false;
+let searchTerm = '';
+
+function rankClass(rank) {
+  if (!rank) return 'rank-na';
+  if (rank === 1) return 'rank-1';
+  if (rank === 2) return 'rank-2';
+  if (rank === 3) return 'rank-3';
+  return 'rank-other';
+}
+
+function getCatData(c, cat) {
+  if (cat === 'total') return { val: c.total, rank: c.rank, share: c.share };
+  const d = c[cat];
+  if (!d) return { val: null, rank: null, share: null };
+  const total = TOTALS[cat].industry;
+  return { val: d.val, rank: d.rank, share: total ? (d.val / total) * 100 : 0 };
+}
+
+function renderMarket() {
+  const filtered = COMPANIES.filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const sorted = [...filtered].sort((a, b) => {
+    const ad = getCatData(a, category);
+    const bd = getCatData(b, category);
+    let cmp = 0;
+    if (sortKey === 'value') cmp = (bd.val ?? -1) - (ad.val ?? -1);
+    else if (sortKey === 'share') cmp = (bd.share ?? -1) - (ad.share ?? -1);
+    else if (sortKey === 'name') cmp = a.name.localeCompare(b.name);
+    else if (sortKey === 'rank') cmp = a.rank - b.rank;
+    else if (sortKey === 'catRank') cmp = (ad.rank ?? 99) - (bd.rank ?? 99);
+    return sortAsc ? -cmp : cmp;
+  });
+  const maxVal = Math.max(...sorted.map(c => getCatData(c, category).val ?? 0));
+
+  const t = TOTALS[category];
+  let html = '';
+  sorted.forEach(c => {
+    const d = getCatData(c, category);
+    const pct = d.val ? (d.val / maxVal) * 100 : 0;
+    const featured = c.featured ? 'featured' : '';
+    html += `<tr class="${featured}" data-company="${c.rank}">
+      <td><span class="rank-num">${c.rank === 0 ? '★' : '#' + c.rank}</span></td>
+      <td>
+        <div class="company-cell">
+          <span class="coverage-dot dot-${c.coverage}"></span>
+          <span style="font-weight:${c.featured ? 600 : 500}">${c.name}</span>
+        </div>
+      </td>
+      <td class="num bar-cell">
+        ${d.val !== null ? `<div class="bar-fill" style="width:${pct}%"></div>` : ''}
+        <span class="bar-text mono">${d.val !== null ? '$' + d.val.toFixed(1) + 'B' : '—'}</span>
+      </td>
+      <td class="num"><span class="mono">${d.share !== null ? d.share.toFixed(1) + '%' : '—'}</span></td>
+      <td class="num"><span class="rank-chip ${rankClass(d.rank)}">${d.rank ? '#' + d.rank : 'n/a'}</span></td>
+    </tr>`;
+  });
+  html += `<tr class="totals">
+    <td></td>
+    <td>Top 10 total</td>
+    <td class="num mono">$${t.val.toFixed(1)}B</td>
+    <td class="num mono">${t.share.toFixed(1)}%</td>
+    <td class="num mono" style="color:var(--fg-2)">of $${t.industry.toFixed(1)}B</td>
+  </tr>`;
+  marketBody.innerHTML = html;
+
+  marketBody.querySelectorAll('tr[data-company]').forEach(row => {
+    row.addEventListener('click', () => openDrawer(parseInt(row.dataset.company)));
+  });
+}
+
+document.querySelectorAll('[data-cat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    category = btn.dataset.cat;
+    renderMarket();
+  });
+});
+
+document.querySelectorAll('#marketTable th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    if (sortKey === k) sortAsc = !sortAsc;
+    else { sortKey = k; sortAsc = false; }
+    document.querySelectorAll('#marketTable th').forEach(x => x.classList.remove('sorted', 'asc'));
+    th.classList.add('sorted');
+    if (sortAsc) th.classList.add('asc');
+    renderMarket();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  renderMarket();
+});
+
+renderMarket();
+
+/* ── COMPANIES GRID ──────────────────────────────── */
+const companiesGrid = document.getElementById('companiesGrid');
+let coverageFilter = 'all';
+
+function renderCompanies() {
+  const filtered = COMPANIES.filter(c => coverageFilter === 'all' || c.coverage === coverageFilter);
+  let html = '';
+  filtered.forEach(c => {
+    const products = ['fo', 'fia', 'va', 'rila'];
+    const chips = products.map(p => {
+      const d = c[p];
+      const isTop = d && d.rank <= 3;
+      const label = p === 'fo' ? 'F&O' : p.toUpperCase();
+      if (!d) return `<span class="cc-product-chip" style="opacity:0.4">${label} —</span>`;
+      return `<span class="cc-product-chip ${isTop ? 'top3' : ''}">${label} #${d.rank}</span>`;
+    }).join('');
+    html += `<div class="company-card" data-company="${c.rank}">
+      <div class="cc-header">
+        <div class="cc-name"><span class="coverage-dot dot-${c.coverage}"></span>${c.name}</div>
+        <span class="cc-rank mono">${c.rank === 0 ? 'COMBINED' : '#' + c.rank}</span>
+      </div>
+      <div class="cc-metric">
+        <span class="cc-value mono">$${c.total.toFixed(1)}B</span>
+        <span class="cc-share">${c.share.toFixed(1)}% share</span>
+      </div>
+      <div class="cc-products">${chips}</div>
+    </div>`;
+  });
+  companiesGrid.innerHTML = html;
+  companiesGrid.querySelectorAll('.company-card').forEach(card => {
+    card.addEventListener('click', () => openDrawer(parseInt(card.dataset.company)));
+  });
+}
+document.querySelectorAll('[data-coverage]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-coverage]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    coverageFilter = btn.dataset.coverage;
+    renderCompanies();
+  });
+});
+renderCompanies();
+
+/* ── CLO HOLDINGS ────────────────────────────────── */
+const cloBody = document.getElementById('cloBody');
+const cloKpis = document.getElementById('cloKpis');
+const cloChartSub = document.getElementById('cloChartSub');
+let cloType = 'bsl';
+
+function bucketRatings(ratings) {
+  return {
+    aaa: ratings[0],
+    aa: ratings[1] + ratings[2] + ratings[3],
+    a: ratings[4] + ratings[5] + ratings[6],
+    bbb: ratings[7] + ratings[8] + ratings[9],
+    hy: ratings[10]
+  };
+}
+
+function renderCloKpis() {
+  const ind = CLO_INDUSTRY[cloType];
+  const label = cloType === 'bsl' ? 'BSL' : 'private credit';
+  cloKpis.innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Total ${label} CLO held</div>
+      <div class="kpi-value mono">$${ind.total.toFixed(1)}B</div>
+      <span class="kpi-delta delta-flat">life industry aggregate</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">% of bond portfolios</div>
+      <div class="kpi-value mono">${ind.pctBonds.toFixed(1)}%</div>
+      <span class="kpi-delta delta-flat">avg life insurer</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">% of ${label} CLO market</div>
+      <div class="kpi-value mono">${ind.pctMarket.toFixed(1)}%</div>
+      <span class="kpi-delta delta-flat">life insurer ownership</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Concentration</div>
+      <div class="kpi-value mono">${Math.round((ind.ratings[0].held / ind.total) * 100)}%</div>
+      <span class="kpi-delta delta-flat">held in AAA tranches</span>
+    </div>
+  `;
+}
+
+function renderClo() {
+  renderCloKpis();
+  cloChartSub.textContent = cloType === 'bsl'
+    ? 'Life insurer ownership of US BSL CLO debt, $B'
+    : 'Life insurer ownership of US private credit CLO debt, $B';
+
+  const rows = COMPANIES
+    .filter(c => c.code && CLO_DATA[c.code])
+    .map(c => ({ company: c, data: CLO_DATA[c.code][cloType] }))
+    .sort((a, b) => b.data.val - a.data.val);
+
+  let html = '';
+  rows.forEach(({ company, data }) => {
+    const b = bucketRatings(data.ratings);
+    const stack = `<div class="stack-bar" title="AAA ${b.aaa}% · AA ${b.aa}% · A ${b.a}% · BBB ${b.bbb}% · HY ${b.hy}%">
+      ${b.aaa > 0 ? `<div class="stack-seg seg-aaa" style="width:${b.aaa}%"></div>` : ''}
+      ${b.aa > 0 ? `<div class="stack-seg seg-aa" style="width:${b.aa}%"></div>` : ''}
+      ${b.a > 0 ? `<div class="stack-seg seg-a" style="width:${b.a}%"></div>` : ''}
+      ${b.bbb > 0 ? `<div class="stack-seg seg-bbb" style="width:${b.bbb}%"></div>` : ''}
+      ${b.hy > 0 ? `<div class="stack-seg seg-hy" style="width:${b.hy}%"></div>` : ''}
+    </div>`;
+    const bbbHy = b.bbb + b.hy;
+    html += `<tr data-company="${company.rank}">
+      <td><div class="company-cell"><span class="coverage-dot dot-${company.coverage}"></span><span style="font-weight:500">${company.name}</span></div></td>
+      <td class="num">${data.val >= 1000 ? '$' + (data.val / 1000).toFixed(1) + 'B' : '$' + data.val + 'M'}</td>
+      <td class="num">${data.pct.toFixed(1)}%</td>
+      <td>${stack}</td>
+      <td class="num"><span class="mono">${b.aaa}%</span></td>
+      <td class="num"><span class="mono" style="color:${bbbHy > 30 ? 'var(--danger)' : bbbHy > 15 ? 'var(--warning)' : 'var(--fg-2)'}">${bbbHy}%</span></td>
+    </tr>`;
+  });
+
+  // Add "not in coverage" rows for Allianz
+  COMPANIES.filter(c => !c.code && c.rank > 0).forEach(c => {
+    html += `<tr style="opacity:0.5;cursor:default">
+      <td><div class="company-cell"><span class="coverage-dot dot-${c.coverage}"></span><span>${c.name}</span></div></td>
+      <td class="num" colspan="5" style="color:var(--fg-3);text-align:left">Not in Barclays tracked entity list</td>
+    </tr>`;
+  });
+
+  cloBody.innerHTML = html;
+  cloBody.querySelectorAll('tr[data-company]').forEach(row => {
+    row.addEventListener('click', () => openDrawer(parseInt(row.dataset.company)));
+  });
+}
+
+document.querySelectorAll('[data-clo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-clo]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cloType = btn.dataset.clo;
+    renderClo();
+    if (chartsBuilt.clo) { destroyCharts('clo'); buildCloCharts(); }
+  });
+});
+
+/* ── RBC IMPACT ──────────────────────────────────── */
+const rbcBody = document.getElementById('rbcBody');
+const scenarioInfo = document.getElementById('scenarioInfo');
+const rbcChartSub = document.getElementById('rbcChartSub');
+let scenario = 's1';
+
+function rbcBadge(val) {
+  if (Math.abs(val) < 0.5) return `<span class="delta-cell delta-zero">${val >= 0 ? '+' : ''}${val.toFixed(1)}pp</span>`;
+  if (val > 0) return `<span class="delta-cell delta-pos">+${val.toFixed(1)}pp</span>`;
+  return `<span class="delta-cell delta-neg">${val.toFixed(1)}pp</span>`;
+}
+
+function renderRbc() {
+  const info = SCENARIO_INFO[scenario];
+  scenarioInfo.innerHTML = `
+    <div class="label">${info.label}</div>
+    <div class="desc">${info.desc} <strong style="color:var(--fg)">Industry impact: ${rbcBadge(RBC_INDUSTRY[scenario])}</strong></div>
+  `;
+  rbcChartSub.textContent = `Change in RBC ratio under ${info.label}, percentage points`;
+
+  const rows = COMPANIES
+    .filter(c => c.code && RBC_DATA[c.code])
+    .map(c => ({ company: c, rbc: RBC_DATA[c.code] }))
+    .sort((a, b) => a.rbc[scenario] - b.rbc[scenario]);
+
+  let html = '';
+  rows.forEach(({ company, rbc }) => {
+    const change = rbc[scenario];
+    const proForma = Math.round(rbc.current * (1 + change / 100));
+    const maxAbs = 130;
+    const pct = Math.min(Math.abs(change) / maxAbs, 1) * 50;
+    const direction = change >= 0 ? 'right' : 'left';
+    const color = change >= 0 ? 'var(--success)' : 'var(--danger)';
+    const visual = `<div style="position:relative;height:14px;background:var(--bg-3);border-radius:3px;overflow:hidden">
+      <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border-2)"></div>
+      <div style="position:absolute;${direction === 'right' ? 'left:50%' : 'right:50%'};top:0;bottom:0;width:${pct}%;background:${color};opacity:0.7"></div>
+    </div>`;
+    html += `<tr data-company="${company.rank}">
+      <td><div class="company-cell"><span class="coverage-dot dot-${company.coverage}"></span><span style="font-weight:500">${company.name}</span></div></td>
+      <td class="num">${rbc.current}%</td>
+      <td class="num">${proForma}%</td>
+      <td class="num">${rbcBadge(change)}</td>
+      <td style="min-width:160px">${visual}</td>
+    </tr>`;
+  });
+
+  COMPANIES.filter(c => !c.code && c.rank > 0).forEach(c => {
+    html += `<tr style="opacity:0.5;cursor:default">
+      <td><div class="company-cell"><span class="coverage-dot dot-${c.coverage}"></span><span>${c.name}</span></div></td>
+      <td class="num" colspan="4" style="color:var(--fg-3);text-align:left">Not in Barclays tracked entity list</td>
+    </tr>`;
+  });
+
+  rbcBody.innerHTML = html;
+  rbcBody.querySelectorAll('tr[data-company]').forEach(row => {
+    row.addEventListener('click', () => openDrawer(parseInt(row.dataset.company)));
+  });
+}
+
+document.querySelectorAll('[data-scenario]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-scenario]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    scenario = btn.dataset.scenario;
+    renderRbc();
+    if (chartsBuilt.rbc) { destroyCharts('rbc'); buildRbcCharts(); }
+  });
+});
+
+renderRbc();
+
+/* ── DRAWER ──────────────────────────────────────── */
+const drawer = document.getElementById('drawer');
+const drawerOverlay = document.getElementById('drawerOverlay');
+const drawerTitle = document.getElementById('drawerTitle');
+const drawerBody = document.getElementById('drawerBody');
+
+function openDrawer(rank) {
+  const c = COMPANIES.find(x => x.rank === rank);
+  if (!c) return;
+  drawerTitle.innerHTML = `<span class="coverage-dot dot-${c.coverage}" style="display:inline-block;margin-right:8px;vertical-align:middle"></span>${c.name}`;
+
+  const products = [
+    { key: 'fo', name: 'Fixed & Other', max: 24.1 },
+    { key: 'fia', name: 'FIA', max: 15.0 },
+    { key: 'va', name: 'Trad. VA', max: 13.9 },
+    { key: 'rila', name: 'RILA', max: 17.7 }
+  ];
+  const productHtml = products.map(p => {
+    const d = c[p.key];
+    if (!d) return `<div class="product-bar">
+      <span class="pb-name">${p.name}</span>
+      <span class="pb-rank">—</span>
+      <div class="pb-track"></div>
+      <span class="pb-val" style="color:var(--fg-3)">n/a</span>
+    </div>`;
+    const pct = (d.val / p.max) * 100;
+    return `<div class="product-bar">
+      <span class="pb-name">${p.name}</span>
+      <span class="pb-rank">#${d.rank}</span>
+      <div class="pb-track"><div class="pb-fill" style="width:${pct}%"></div></div>
+      <span class="pb-val">$${d.val.toFixed(1)}B</span>
+    </div>`;
+  }).join('');
+
+  const coverageLabel = { jef: 'JEF coverage', aam: 'AAM-backed', oth: 'Other' }[c.coverage];
+
+  // CLO section
+  let cloSection = '';
+  if (c.code && CLO_DATA[c.code]) {
+    const bsl = CLO_DATA[c.code].bsl;
+    const pc = CLO_DATA[c.code].pc;
+    const bb = bucketRatings(bsl.ratings);
+    const pb = bucketRatings(pc.ratings);
+    const stack = (b) => `<div class="stack-bar" style="height:14px">
+      ${b.aaa > 0 ? `<div class="stack-seg seg-aaa" style="width:${b.aaa}%"></div>` : ''}
+      ${b.aa > 0 ? `<div class="stack-seg seg-aa" style="width:${b.aa}%"></div>` : ''}
+      ${b.a > 0 ? `<div class="stack-seg seg-a" style="width:${b.a}%"></div>` : ''}
+      ${b.bbb > 0 ? `<div class="stack-seg seg-bbb" style="width:${b.bbb}%"></div>` : ''}
+      ${b.hy > 0 ? `<div class="stack-seg seg-hy" style="width:${b.hy}%"></div>` : ''}
+    </div>`;
+    cloSection = `
+      <div class="drawer-section">
+        <h4>CLO holdings (Barclays · YE25)</h4>
+        <div class="stat-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="stat-cell">
+            <div class="stat-label">BSL CLO</div>
+            <div class="stat-value mono">$${bsl.val >= 1000 ? (bsl.val/1000).toFixed(1) + 'B' : bsl.val + 'M'}</div>
+            <div class="stat-sub">${bsl.pct.toFixed(1)}% of bonds</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Private credit CLO</div>
+            <div class="stat-value mono">$${pc.val >= 1000 ? (pc.val/1000).toFixed(1) + 'B' : pc.val + 'M'}</div>
+            <div class="stat-sub">${pc.pct.toFixed(1)}% of bonds</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">BSL rating mix</div>
+          ${stack(bb)}
+          <div style="font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:0.06em;margin:12px 0 6px">PC rating mix</div>
+          ${stack(pb)}
+        </div>
+      </div>`;
+  }
+
+  // RBC section
+  let rbcSection = '';
+  if (c.code && RBC_DATA[c.code]) {
+    const r = RBC_DATA[c.code];
+    rbcSection = `
+      <div class="drawer-section">
+        <h4>NAIC proposal RBC impact</h4>
+        <div class="stat-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="stat-cell">
+            <div class="stat-label">Current RBC</div>
+            <div class="stat-value mono">${r.current}%</div>
+            <div class="stat-sub">authorized control level</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Scenario 1</div>
+            <div class="stat-value mono" style="color:${r.s1 >= 0 ? 'var(--success)' : 'var(--danger)'}">${r.s1 >= 0 ? '+' : ''}${r.s1.toFixed(1)}pp</div>
+            <div class="stat-sub">rating-based</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Scenario 2 · realistic</div>
+            <div class="stat-value mono" style="color:${r.s2r >= 0 ? 'var(--success)' : 'var(--danger)'}">${r.s2r >= 0 ? '+' : ''}${r.s2r.toFixed(1)}pp</div>
+            <div class="stat-sub">thickness adjusted</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Scenario 2 · punitive</div>
+            <div class="stat-value mono" style="color:${r.s2p >= 0 ? 'var(--success)' : 'var(--danger)'}">${r.s2p >= 0 ? '+' : ''}${r.s2p.toFixed(1)}pp</div>
+            <div class="stat-sub">all mezz ≤4% thick</div>
+          </div>
+        </div>
+      </div>`;
+  } else if (c.rank > 0) {
+    rbcSection = `<div class="drawer-section"><h4>NAIC proposal RBC impact</h4><div class="na-msg">${c.name} is not in Barclays' tracked entity list. CLO holdings and RBC scenarios unavailable.</div></div>`;
+  }
+
+  drawerBody.innerHTML = `
+    <div class="drawer-section">
+      <h4>Annuity overview</h4>
+      <div class="stat-grid">
+        <div class="stat-cell">
+          <div class="stat-label">Total sales</div>
+          <div class="stat-value mono">$${c.total.toFixed(1)}B</div>
+          <div class="stat-sub">2025 annuity sales</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Market share</div>
+          <div class="stat-value mono">${c.share.toFixed(1)}%</div>
+          <div class="stat-sub">of $464.5B industry</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Industry rank</div>
+          <div class="stat-value mono">${c.rank === 0 ? '—' : '#' + c.rank}</div>
+          <div class="stat-sub">${c.rank === 0 ? 'Combined entity' : 'by total sales'}</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Coverage</div>
+          <div class="stat-value" style="font-size:14px">${coverageLabel}</div>
+          <div class="stat-sub">${c.top5} top-5 · ${c.top10} top-10</div>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <h4>Product breakdown</h4>
+      <div class="product-bars">${productHtml}</div>
+    </div>
+    ${cloSection}
+    ${rbcSection}
+  `;
+  drawer.classList.add('open');
+  drawerOverlay.classList.add('open');
+}
+
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+drawerOverlay.addEventListener('click', closeDrawer);
+function closeDrawer() {
+  drawer.classList.remove('open');
+  drawerOverlay.classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ── TABS ────────────────────────────────────────── */
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const tab = t.dataset.tab;
+    document.getElementById('pane-' + tab).classList.add('active');
+    setTimeout(() => {
+      if (tab === 'market' && !chartsBuilt.market) buildMarketCharts();
+      if (tab === 'insights' && !chartsBuilt.insights) buildInsightsCharts();
+      if (tab === 'clo') { renderClo(); if (!chartsBuilt.clo) buildCloCharts(); }
+      if (tab === 'rbc') { if (!chartsBuilt.rbc) buildRbcCharts(); }
+    }, 50);
+  });
+});
+
+/* ── THEME TOGGLE ────────────────────────────────── */
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  // Rebuild any active charts
+  Object.keys(chartsBuilt).forEach(k => {
+    if (chartsBuilt[k]) {
+      destroyCharts(k);
+      if (k === 'market') buildMarketCharts();
+      else if (k === 'insights') buildInsightsCharts();
+      else if (k === 'clo') buildCloCharts();
+      else if (k === 'rbc') buildRbcCharts();
+    }
+  });
+});
+
+/* ── CHARTS ──────────────────────────────────────── */
+const chartsBuilt = { market: false, insights: false, clo: false, rbc: false };
+const chartInstances = { market: [], insights: [], clo: [], rbc: [] };
+
+function destroyCharts(scope) {
+  chartInstances[scope].forEach(c => c.destroy());
+  chartInstances[scope] = [];
+  chartsBuilt[scope] = false;
+}
+
+function getThemeColors() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  return {
+    text: isDark ? '#a1a1aa' : '#525252',
+    grid: isDark ? '#262626' : '#e4e4e7',
+    accent: isDark ? '#3291ff' : '#0070f3',
+    accent2: isDark ? '#2dd4bf' : '#10a37f',
+    danger: isDark ? '#ef4444' : '#e5484d',
+    warning: isDark ? '#f5a623' : '#d97706',
+    muted: isDark ? '#3f3f46' : '#d4d4d8',
+    bgRing: isDark ? '#0a0a0a' : '#ffffff'
+  };
+}
+
+function setChartDefaults() {
+  const c = getThemeColors();
+  Chart.defaults.font.family = "'Geist', sans-serif";
+  Chart.defaults.color = c.text;
+  Chart.defaults.borderColor = c.grid;
+}
+
+function buildMarketCharts() {
+  setChartDefaults();
+  const c = getThemeColors();
+
+  const conEl = document.getElementById('concentrationChart');
+  if (conEl) {
+    chartInstances.market.push(new Chart(conEl, {
+      type: 'doughnut',
+      data: {
+        labels: ['Top 10', 'Rest of industry'],
+        datasets: [{ data: [235.6, 228.9], backgroundColor: [c.accent, c.muted], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '70%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, padding: 12, font: { size: 12 } } },
+          tooltip: { callbacks: { label: ctx => `${ctx.label}: $${ctx.parsed}B` } }
+        }
+      }
+    }));
+  }
+
+  const leadEl = document.getElementById('leadersChart');
+  if (leadEl) {
+    chartInstances.market.push(new Chart(leadEl, {
+      type: 'bar',
+      data: {
+        labels: ['F&O — NY Life', 'FIA — Athene', 'Trad. VA — Jackson', 'RILA — Equitable'],
+        datasets: [{ data: [24.1, 15.0, 13.9, 15.4], backgroundColor: c.accent, borderRadius: 4, barThickness: 22 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `$${ctx.parsed.x}B` } } },
+        scales: { x: { grid: { color: c.grid }, ticks: { callback: v => '$' + v + 'B' } }, y: { grid: { display: false } } }
+      }
+    }));
+  }
+  chartsBuilt.market = true;
+}
+
+function buildInsightsCharts() {
+  setChartDefaults();
+  const c = getThemeColors();
+
+  const capEl = document.getElementById('capitalChart');
+  if (capEl) {
+    chartInstances.insights.push(new Chart(capEl, {
+      type: 'bar',
+      data: {
+        labels: ['Legacy VA', 'Fixed (C1)', 'FIA (C1)', 'RILA'],
+        datasets: [{ data: [13, 4, 4, 2], backgroundColor: [c.danger, c.accent2, c.accent2, c.accent], borderRadius: 4, barThickness: 38 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y + '% capital charge' } } },
+        scales: { y: { grid: { color: c.grid }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }
+      }
+    }));
+  }
+
+  const catEl = document.getElementById('categoryChart');
+  if (catEl) {
+    chartInstances.insights.push(new Chart(catEl, {
+      type: 'bar',
+      data: {
+        labels: ['Fixed & Other', 'FIA', 'RILA', 'Trad. VA'],
+        datasets: [{ data: [194.0, 127.9, 79.5, 63.1], backgroundColor: c.accent, borderRadius: 4, barThickness: 38 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y + 'B' } } },
+        scales: { y: { grid: { color: c.grid }, ticks: { callback: v => '$' + v + 'B' } }, x: { grid: { display: false } } }
+      }
+    }));
+  }
+  chartsBuilt.insights = true;
+}
+
+function buildCloCharts() {
+  setChartDefaults();
+  const c = getThemeColors();
+  const ind = CLO_INDUSTRY[cloType];
+  const ringColors = ['#1d6fcb', '#4593e7', '#7eb5f0', '#f5a623', '#e5484d'];
+
+  const ratEl = document.getElementById('cloRatingsChart');
+  if (ratEl) {
+    chartInstances.clo.push(new Chart(ratEl, {
+      type: 'bar',
+      data: {
+        labels: ind.ratings.map(r => r.label),
+        datasets: [{ data: ind.ratings.map(r => r.held), backgroundColor: ringColors, borderRadius: 4, barThickness: 38 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y.toFixed(1) + 'B held' } } },
+        scales: { y: { grid: { color: c.grid }, ticks: { callback: v => '$' + v + 'B' } }, x: { grid: { display: false } } }
+      }
+    }));
+  }
+
+  const shareEl = document.getElementById('cloShareChart');
+  if (shareEl) {
+    chartInstances.clo.push(new Chart(shareEl, {
+      type: 'bar',
+      data: {
+        labels: ind.ratings.map(r => r.label),
+        datasets: [{ data: ind.ratings.map(r => r.pct), backgroundColor: ringColors, borderRadius: 4, barThickness: 38 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y.toFixed(1) + '% of outstanding' } } },
+        scales: { y: { grid: { color: c.grid }, ticks: { callback: v => v + '%' }, max: 60 }, x: { grid: { display: false } } }
+      }
+    }));
+  }
+  chartsBuilt.clo = true;
+}
+
+function buildRbcCharts() {
+  setChartDefaults();
+  const c = getThemeColors();
+
+  const rbcEl = document.getElementById('rbcChart');
+  if (rbcEl) {
+    const data = COMPANIES
+      .filter(co => co.code && RBC_DATA[co.code])
+      .map(co => ({ name: co.name, val: RBC_DATA[co.code][scenario] }))
+      .sort((a, b) => a.val - b.val);
+    chartInstances.rbc.push(new Chart(rbcEl, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.name),
+        datasets: [{
+          data: data.map(d => d.val),
+          backgroundColor: data.map(d => d.val >= 0 ? c.accent2 : c.danger),
+          borderRadius: 4, barThickness: 18
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => (ctx.parsed.x >= 0 ? '+' : '') + ctx.parsed.x.toFixed(1) + 'pp' } } },
+        scales: { x: { grid: { color: c.grid }, ticks: { callback: v => (v >= 0 ? '+' : '') + v + 'pp' } }, y: { grid: { display: false } } }
+      }
+    }));
+  }
+
+  const capEl = document.getElementById('capitalFactorChart');
+  if (capEl) {
+    chartInstances.rbc.push(new Chart(capEl, {
+      type: 'bar',
+      data: {
+        labels: ['Aaa', 'Aa2', 'A2', 'Baa3', 'Ba3'],
+        datasets: [
+          { label: 'Current', data: [0.13, 0.35, 0.68, 1.80, 5.01], backgroundColor: c.muted, borderRadius: 4 },
+          { label: 'Proposed', data: [0.03, 0.04, 0.14, 2.73, 23.28], backgroundColor: c.accent, borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 10, boxHeight: 10, padding: 12, font: { size: 12 } } },
+          tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + '% post-tax' } }
+        },
+        scales: { y: { grid: { color: c.grid }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }
+      }
+    }));
+  }
+  chartsBuilt.rbc = true;
+}
+
+renderClo();
+</script>
+</body>
+</html>
